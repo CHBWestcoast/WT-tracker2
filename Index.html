@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="WT Tracker">
+    <title>Watchtower Study Articles Tracker 2025</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; }
+        h1 { text-align: center; }
+        .article { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .article-header { display: flex; justify-content: space-between; align-items: center; }
+        .title-link { font-weight: bold; color: #007bff; text-decoration: none; }
+        .toggle-container { display: flex; align-items: center; }
+        .toggle-label { position: relative; display: inline-block; width: 50px; height: 24px; margin-left: 10px; }
+        .toggle-label input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2196F3; }
+        input:checked + .slider:before { transform: translateX(26px); }
+        .date { margin-left: 10px; color: #666; }
+        #update-status { text-align: center; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Watchtower Study Articles Tracker 2025</h1>
+    <p>Toggle the switch when you've read an article to mark it as read and record the date.</p>
+    <div id="articles-list"></div>
+    <p id="update-status">Loading articles...</p>
+
+    <script>
+        const monthsToCheck = ['november', 'december']; // Only check for unreleased months
+        let articles = [
+            { number: 1, month: 'January 2025', title: 'Give Glory to Jehovah', url: 'https://www.jw.org/en/library/magazines/watchtower-study-january-2025/Give-Glory-to-Jehovah/' },
+            { number: 2, month: 'January 2025', title: 'Husbands, Honor Your Wife', url: 'https://www.jw.org/en/library/magazines/watchtower-study-january-2025/Husbands-Honor-Your-Wife/' },
+            { number: 3, month: 'January 2025', title: 'Make Decisions That Please Jehovah', url: 'https://www.jw.org/en/library/magazines/watchtower-study-january-2025/Make-Decisions-That-Please-Jehovah/' },
+            { number: 4, month: 'January 2025', title: 'What Does the Ransom Teach Us?', url: 'https://www.jw.org/en/library/magazines/watchtower-study-january-2025/What-Does-the-Ransom-Teach-Us/' },
+            { number: 5, month: 'January 2025', title: 'How We Benefit From Jehovah’s Love', url: 'https://www.jw.org/en/library/magazines/watchtower-study-january-2025/How-We-Benefit-From-Jehovahs-Love/' },
+            { number: 6, month: 'February 2025', title: 'Jehovah’s Forgiveness—Why We Appreciate It', url: 'https://www.jw.org/en/library/magazines/watchtower-study-february-2025/Jehovahs-Forgiveness-Why-We-Appreciate-It/' },
+            { number: 7, month: 'February 2025', title: 'Jehovah’s Forgiveness—What It Means for You', url: 'https://www.jw.org/en/library/magazines/watchtower-study-february-2025/Jehovahs-Forgiveness-What-It-Means-for-You/' },
+            { number: 8, month: 'February 2025', title: 'Jehovah’s Forgiveness—How Can You Imitate It?', url: 'https://www.jw.org/en/library/magazines/watchtower-study-february-2025/Jehovahs-Forgiveness-How-Can-You-Imitate-It/' },
+            { number: 9, month: 'March 2025', title: 'Get Baptized Without Delay', url: 'https://www.jw.org/en/library/magazines/w202503/Get-Baptized-Without-Delay/' },
+            { number: 10, month: 'March 2025', title: 'Imitate Jehovah and Jesus in Your Way of Thinking', url: 'https://www.jw.org/en/library/magazines/w202503/Imitate-Jehovah-and-Jesus-in-Your-Way-of-Thinking/' },
+            { number: 11, month: 'March 2025', title: 'Imitate Jesus’ Zeal for Preaching', url: 'https://www.jw.org/en/library/magazines/w202503/Imitate-Jesus-Zeal-for-Preaching/' },
+            { number: 12, month: 'March 2025', title: 'Keep Walking by Faith', url: 'https://www.jw.org/en/library/magazines/w202503/Keep-Walking-by-Faith/' },
+            { number: 13, month: 'March 2025', title: 'Jehovah’s Hand Is Never Too Short', url: 'https://www.jw.org/en/library/magazines/w202503/Jehovahs-Hand-Is-Never-Too-Short/' },
+            { number: 14, month: 'April 2025', title: '“Choose for Yourselves . . . Whom You Will Serve”', url: 'https://www.jw.org/en/library/magazines/watchtower-study-april-2025/Choose-for-Yourselves-Whom-You-Will-Serve/' },
+            { number: 15, month: 'April 2025', title: '“Drawing Near to God Is Good” for Us!', url: 'https://www.jw.org/en/library/magazines/watchtower-study-april-2025/Drawing-Near-to-God-Is-Good-for-Us/' },
+            { number: 16, month: 'April 2025', title: 'Drawing Close to One Another Is Good for Us!', url: 'https://www.jw.org/en/library/magazines/watchtower-study-april-2025/Drawing-Close-to-One-Another-Is-Good-for-Us/' },
+            { number: 17, month: 'April 2025', title: 'We Are Never Alone', url: 'https://www.jw.org/en/library/magazines/watchtower-study-april-2025/We-Are-Never-Alone/' },
+            { number: 18, month: 'April 2025', title: 'Young Brothers—Imitate Mark and Timothy', url: 'https://www.jw.org/en/library/magazines/watchtower-study-april-2025/Young-Brothers-Imitate-Mark-and-Timothy/' },
+            { number: 19, month: 'May 2025', title: 'Imitate the Faithful Angels', url: 'https://www.jw.org/en/library/magazines/watchtower-study-may-2025/Imitate-the-Faithful-Angels/' },
+            { number: 20, month: 'May 2025', title: 'Look to Jehovah for Comfort', url: 'https://www.jw.org/en/library/magazines/watchtower-study-may-2025/Look-to-Jehovah-for-Comfort/' },
+            { number: 21, month: 'May 2025', title: 'Seek the City That Will Remain', url: 'https://www.jw.org/en/library/magazines/watchtower-study-may-2025/Seek-the-City-That-Will-Remain/' },
+            { number: 22, month: 'May 2025', title: 'Jehovah’s Name—What It Means to Jesus', url: 'https://www.jw.org/en/library/magazines/watchtower-study-may-2025/Jehovahs-Name-What-It-Means-to-Jesus/' },
+            { number: 23, month: 'May 2025', title: 'Jehovah’s Name—What It Should Mean to Us', url: 'https://www.jw.org/en/library/magazines/watchtower-study-may-2025/Jehovahs-Name-What-It-Should-Mean-to-Us/' },
+            { number: 24, month: 'June 2025', title: 'Lessons for Living From a Deathbed Prophecy—Part 1', url: 'https://www.jw.org/en/library/magazines/watchtower-study-june-2025/Lessons-for-Living-From-a-Deathbed-Prophecy-Part-1/' },
+            { number: 25, month: 'June 2025', title: 'Lessons for Living From a Deathbed Prophecy—Part 2', url: 'https://www.jw.org/en/library/magazines/watchtower-study-june-2025/Lessons-for-Living-From-a-Deathbed-Prophecy-Part-2/' },
+            { number: 26, month: 'June 2025', title: 'Modestly Accept What You Do Not Know', url: 'https://www.jw.org/en/library/magazines/watchtower-study-june-2025/Modestly-Accept-What-You-Do-Not-Know/' },
+            { number: 27, month: 'June 2025', title: 'Help Bible Students to Take a Stand for the Truth', url: 'https://www.jw.org/en/library/magazines/watchtower-study-june-2025/Help-Bible-Students-to-Take-a-Stand-for-the-Truth/' },
+            { number: 28, month: 'July 2025', title: 'Why Seek Advice?', url: 'https://www.jw.org/en/library/magazines/watchtower-study-july-2025/Why-Seek-Advice/' },
+            { number: 29, month: 'July 2025', title: 'How to Give Advice', url: 'https://www.jw.org/en/library/magazines/watchtower-study-july-2025/How-to-Give-Advice/' },
+            { number: 30, month: 'July 2025', title: 'Can You Still Learn From Basic Bible Teachings?', url: 'https://www.jw.org/en/library/magazines/watchtower-study-july-2025/Can-You-Still-Learn-From-Basic-Bible-Teachings/' },
+            { number: 31, month: 'July 2025', title: 'Have You “Learned the Secret” of Contentment?', url: 'https://www.jw.org/en/library/magazines/watchtower-study-july-2025/Have-You-Learned-the-Secret-of-Contentment/' },
+            { number: 32, month: 'August 2025', title: 'How Jehovah Helps Us to Endure', url: 'https://www.jw.org/en/library/magazines/watchtower-study-august-2025/How-Jehovah-Helps-Us-to-Endure/' },
+            { number: 33, month: 'August 2025', title: 'Accept Jehovah’s Love', url: 'https://www.jw.org/en/library/magazines/watchtower-study-august-2025/Accept-Jehovahs-Love/' },
+            { number: 34, month: 'August 2025', title: 'Accept Jehovah’s Forgiveness', url: 'https://www.jw.org/en/library/magazines/watchtower-study-august-2025/Accept-Jehovahs-Forgiveness/' },
+            { number: 35, month: 'August 2025', title: 'How to Win the Fight Against Wrong Desires', url: 'https://www.jw.org/en/library/magazines/watchtower-study-august-2025/How-to-Win-the-Fight-Against-Wrong-Desires/' },
+            { number: 36, month: 'September 2025', title: '“Call the Elders”', url: 'https://www.jw.org/en/library/magazines/watchtower-study-september-2025/Call-the-Elders/' },
+            { number: 37, month: 'September 2025', title: 'The Best Way to Respond to Injustice', url: 'https://www.jw.org/en/library/magazines/watchtower-study-september-2025/The-Best-Way-to-Respond-to-Injustice/' },
+            { number: 38, month: 'September 2025', title: 'Show Respect for Others', url: 'https://www.jw.org/en/library/magazines/watchtower-study-september-2025/Show-Respect-for-Others/' },
+            { number: 39, month: 'September 2025', title: '“Rightly Disposed” Ones Will Respond', url: 'https://www.jw.org/en/library/magazines/watchtower-study-september-2025/Rightly-Disposed-Ones-Will-Respond/' },
+            { number: 40, month: 'October 2025', title: 'Jehovah Is Our “Exceeding Joy”', url: 'https://www.jw.org/en/library/magazines/watchtower-study-october-2025/Jehovah-Is-Our-Exceeding-Joy/' },
+            { number: 41, month: 'October 2025', title: 'God’s Love Is Enduring', url: 'https://www.jw.org/en/library/magazines/watchtower-study-october-2025/Gods-Love-Is-Enduring/' },
+            { number: 42, month: 'October 2025', title: 'How to Improve Your Prayers', url: 'https://www.jw.org/en/library/magazines/watchtower-study-october-2025/How-to-Improve-Your-Prayers/' },
+            { number: 43, month: 'October 2025', title: 'Remember to Pray for Others', url: 'https://www.jw.org/en/library/magazines/watchtower-study-october-2025/Remember-to-Pray-for-Others/' }
+        ];
+
+        let readingData = JSON.parse(localStorage.getItem('watchtowerReadingData')) || {};
+
+        function saveData() {
+            localStorage.setItem('watchtowerReadingData', JSON.stringify(readingData));
+        }
+
+        async function checkForNewArticles() {
+            const lastCheck = localStorage.getItem('lastArticleCheck');
+            const today = new Date().toLocaleDateString();
+            const statusElement = document.getElementById('update-status');
+
+            if (lastCheck === today) {
+                statusElement.textContent = 'Checked today. No new updates needed.';
+                return;
+            }
+
+            statusElement.textContent = 'Checking for new articles...';
+            let added = false;
+            let errorOccurred = false;
+
+            for (const month of monthsToCheck) {
+                const url = `https://www.jw.org/en/library/magazines/watchtower-study-${month}-2025/`;
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) continue;
+                    const html = await response.text();
+                    const regex = /STUDY ARTICLE (\d+).*?<a href="([^"]+)"[^>]*>([^<]+)<\/a>/gs;
+                    const matches = [...html.matchAll(regex)];
+                    for (const match of matches) {
+                        const num = parseInt(match[1]);
+                        const articleUrl = 'https://www.jw.org' + match[2];
+                        const title = match[3];
+                        if (!articles.some(a => a.number === num)) {
+                            articles.push({
+                                number: num,
+                                month: month.charAt(0).toUpperCase() + month.slice(1) + ' 2025',
+                                title: title,
+                                url: articleUrl
+                            });
+                            added = true;
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error fetching ${month}:`, error);
+                    errorOccurred = true;
+                }
+            }
+
+            if (added) {
+                statusElement.textContent = 'New articles added!';
+            } else if (errorOccurred) {
+                statusElement.textContent = 'Update check failed (possible browser restriction). Using existing list.';
+            } else {
+                statusElement.textContent = 'No new articles found.';
+            }
+            localStorage.setItem('lastArticleCheck', today);
+        }
+
+        function renderArticles() {
+            const list = document.getElementById('articles-list');
+            list.innerHTML = '';
+            articles.forEach(article => {
+                const div = document.createElement('div');
+                div.className = 'article';
+                
+                const header = document.createElement('div');
+                header.className = 'article-header';
+                
+                const info = document.createElement('div');
+                info.innerHTML = `<strong>Article #${article.number}</strong> - ${article.month}<br><a href="${article.url}" target="_blank" class="title-link">${article.title}</a>`;
+                
+                const toggleContainer = document.createElement('div');
+                toggleContainer.className = 'toggle-container';
+                toggleContainer.innerHTML = 'Read: ';
+                
+                const label = document.createElement('label');
+                label.className = 'toggle-label';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = readingData[article.number] ? readingData[article.number].read : false;
+                const slider = document.createElement('span');
+                slider.className = 'slider';
+                label.appendChild(checkbox);
+                label.appendChild(slider);
+                
+                const dateSpan = document.createElement('span');
+                dateSpan.className = 'date';
+                dateSpan.textContent = readingData[article.number] && readingData[article.number].date ? ` (Read on: ${readingData[article.number].date})` : '';
+                
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        const today = new Date().toLocaleDateString();
+                        readingData[article.number] = { read: true, date: today };
+                        dateSpan.textContent = ` (Read on: ${today})`;
+                    } else {
+                        readingData[article.number] = { read: false, date: null };
+                        dateSpan.textContent = '';
+                    }
+                    saveData();
+                });
+                
+                toggleContainer.appendChild(label);
+                toggleContainer.appendChild(dateSpan);
+                
+                header.appendChild(info);
+                header.appendChild(toggleContainer);
+                div.appendChild(header);
+                list.appendChild(div);
+            });
+        }
+
+        // Initial load
+        renderArticles();
+        checkForNewArticles();
+    </script>
+</body>
+</html>
